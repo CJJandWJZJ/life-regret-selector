@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>人生遗憾选择器 · 如果重来一次，你会怎么选？</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --bg:#0a0a0f;
+  --ink:#ece7df;
+  --muted:#8d8798;
+  --gold:#e6b874;
+  --gold-soft:rgba(230,184,116,.14);
+  --line:rgba(255,255,255,.1);
+  --serif:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
+  --sans:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(230,184,116,.16) 0%, rgba(230,184,116,0) 55%),
+    radial-gradient(90% 60% at 50% 110%, rgba(94,74,140,.22) 0%, rgba(10,10,15,0) 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--serif);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%);
+}
+.stage{
+  position:relative;z-index:1;
+  max-width:480px;margin:0 auto;
+  min-height:100vh;
+  padding:22px 22px 44px;
+  display:flex;flex-direction:column;
+}
+.view{display:none;flex-direction:column;flex:1;animation:fadeUp .5s ease both}
+.view.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 顶部栏 ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;font-family:var(--sans);font-size:12px;letter-spacing:.18em;color:var(--muted);margin-bottom:26px}
+.topbar .logo{color:var(--gold);display:flex;align-items:center;gap:8px}
+.topbar .logo i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.progress{height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-bottom:30px}
+.progress b{display:block;height:100%;width:0;background:linear-gradient(90deg,#b6854a,var(--gold));transition:width .5s ease}
+
+/* ---------- 封面 ---------- */
+#intro{justify-content:center;text-align:left;padding-bottom:8vh}
+.cover-tag{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:var(--gold);margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.cover-tag::before{content:"";width:26px;height:1px;background:var(--gold)}
+.cover-title{font-size:clamp(38px,11vw,50px);font-weight:900;line-height:1.28;letter-spacing:.02em}
+.cover-title em{font-style:normal;color:var(--gold);position:relative}
+.cover-title em::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:10px;background:var(--gold-soft);z-index:-1}
+.cover-sub{margin-top:22px;font-size:16px;line-height:1.9;color:#c9c3ba;font-weight:400}
+.cover-sub span{color:var(--muted)}
+.cover-meta{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;font-family:var(--sans)}
+.cover-meta span{font-size:12px;color:#bdb6c9;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:rgba(255,255,255,.03)}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;padding:17px 20px;border-radius:16px;border:none;cursor:pointer;
+  font-family:var(--sans);font-size:16.5px;font-weight:700;letter-spacing:.06em;
+  transition:transform .15s ease, box-shadow .2s ease, filter .2s ease;
+}
+.btn:active{transform:scale(.98)}
+.btn-gold{
+  margin-top:44px;
+  background:linear-gradient(135deg,#f3c988 0%,#e0a95c 55%,#c98d3e 100%);
+  color:#241708;
+  box-shadow:0 12px 34px -12px rgba(230,184,116,.7), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.btn-gold:hover{filter:brightness(1.06)}
+.btn-ghost{margin-top:14px;background:rgba(255,255,255,.05);color:#d8d2ca;border:1px solid var(--line);font-weight:500}
+.btn-ghost:hover{border-color:rgba(230,184,116,.5);color:var(--gold)}
+.cover-foot{margin-top:22px;font-family:var(--sans);font-size:12px;line-height:1.8;color:#6e687a;text-align:center}
+
+/* ---------- 答题 ---------- */
+.q-head{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--sans);margin-bottom:20px}
+.q-chapter{font-size:12px;letter-spacing:.24em;color:var(--gold)}
+.q-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.q-count b{color:var(--ink);font-size:18px;font-family:var(--serif)}
+.q-title{font-size:clamp(23px,6.2vw,27px);font-weight:700;line-height:1.66;letter-spacing:.01em;margin-bottom:14px}
+.q-prompt{font-family:var(--sans);font-size:13px;letter-spacing:.12em;color:var(--muted);margin-bottom:26px}
+.options{display:flex;flex-direction:column;gap:12px}
+.opt{
+  width:100%;text-align:left;cursor:pointer;
+  display:flex;align-items:flex-start;gap:14px;
+  padding:17px 17px 17px 16px;border-radius:16px;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--line);
+  color:var(--ink);font-family:var(--serif);font-size:16.5px;line-height:1.6;
+  transition:border-color .2s ease, background .2s ease, transform .15s ease, opacity .3s ease;
+  animation:fadeUp .45s ease both;
+}
+.opt:nth-child(1){animation-delay:.05s}
+.opt:nth-child(2){animation-delay:.14s}
+.opt:nth-child(3){animation-delay:.23s}
+.opt .k{
+  flex:none;width:26px;height:26px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--sans);font-size:12.5px;font-weight:700;color:var(--gold);
+  background:var(--gold-soft);border:1px solid rgba(230,184,116,.28);
+  margin-top:1px;transition:all .2s ease;
+}
+@media(hover:hover){
+  .opt:not(.locked):hover{border-color:rgba(230,184,116,.55);background:rgba(230,184,116,.07);transform:translateY(-1px)}
+  .opt:not(.locked):hover .k{background:var(--gold);color:#241708}
+}
+.opt.picked{border-color:var(--gold);background:rgba(230,184,116,.13);box-shadow:0 0 0 1px rgba(230,184,116,.25) inset}
+.opt.picked .k{background:var(--gold);color:#241708;border-color:var(--gold)}
+.opt.dim{opacity:.34}
+.opt.locked{cursor:default}
+
+/* ---------- 揭晓 ---------- */
+.reveal{margin-top:22px;display:none;animation:fadeUp .5s ease both}
+.reveal.show{display:block}
+.reveal-card{
+  border-radius:18px;padding:20px 20px 20px;
+  background:linear-gradient(180deg, rgba(230,184,116,.1) 0%, rgba(255,255,255,.03) 100%);
+  border:1px solid rgba(230,184,116,.26);
+  position:relative;overflow:hidden;
+}
+.reveal-card::before{content:"“";position:absolute;right:14px;top:-18px;font-size:110px;line-height:1;color:rgba(230,184,116,.12);font-family:Georgia,serif}
+.reveal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-family:var(--sans)}
+.reveal-tag{font-size:12px;letter-spacing:.16em;color:var(--gold);padding:5px 11px;border-radius:999px;background:var(--gold-soft);border:1px solid rgba(230,184,116,.25)}
+.reveal-cost{font-size:13px;color:#b9b2c5;letter-spacing:.04em}
+.reveal-cost b{font-family:var(--serif);font-size:21px;color:var(--gold);margin-left:4px}
+.reveal-story{font-size:16.5px;line-height:1.9;color:#ded8cf;font-weight:400}
+.reveal-label{font-family:var(--sans);font-size:11px;letter-spacing:.24em;color:var(--muted);margin-bottom:7px}
+
+/* ---------- 结果 ---------- */
+#result .topbar{margin-bottom:14px}
+.result-hero{text-align:center;padding:16px 0 8px}
+.result-eyebrow{font-family:var(--sans);font-size:12px;letter-spacing:.32em;color:var(--muted)}
+.score-wrap{position:relative;width:206px;height:206px;margin:18px auto 6px}
+.score-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.score-wrap .track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:6}
+.score-wrap .bar{fill:none;stroke:url(#goldGrad);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-size:56px;font-weight:900;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.score-num sup{font-size:20px;font-weight:600;margin-left:2px;vertical-align:super}
+.score-cap{font-family:var(--sans);font-size:11px;letter-spacing:.28em;color:var(--muted);margin-top:8px}
+.tier{font-size:31px;font-weight:900;letter-spacing:.04em;margin-top:12px}
+.tier-key{font-family:var(--sans);font-size:12.5px;color:var(--gold);letter-spacing:.18em;margin-top:10px}
+.tier-desc{font-size:15.5px;line-height:1.95;color:#c4bdcf;margin-top:16px;text-align:left;padding:0 2px;font-weight:400}
+
+.section-label{font-family:var(--sans);font-size:11.5px;letter-spacing:.26em;color:var(--muted);margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+.section-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.recap{display:flex;flex-direction:column;gap:1px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--line)}
+.recap-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#101017}
+.recap-stage{font-family:var(--sans);font-size:11.5px;color:var(--muted);width:78px;flex:none;letter-spacing:.04em}
+.recap-tag{flex:1;font-size:14.5px;color:#ded8cf;font-weight:600}
+.recap-cost{font-family:var(--sans);font-size:12px;color:#8d8798;flex:none}
+.recap-cost.hi{color:#e28b7a}
+.recap-cost.lo{color:#8fbf9a}
+
+.finale{
+  margin-top:26px;border-radius:18px;padding:22px 20px;
+  background:linear-gradient(160deg, rgba(230,184,116,.14), rgba(255,255,255,.03));
+  border:1px solid rgba(230,184,116,.3);
+}
+.finale-head{font-family:var(--sans);font-size:11.5px;letter-spacing:.26em;color:var(--gold);margin-bottom:10px}
+.finale-title{font-size:22px;font-weight:900;margin-bottom:10px}
+.finale-text{font-size:15px;line-height:1.95;color:#d3ccc2;font-weight:400}
+.result-actions{margin-top:30px}
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+  background:rgba(20,20,28,.92);border:1px solid rgba(230,184,116,.4);color:var(--gold);
+  font-family:var(--sans);font-size:13px;padding:10px 20px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:all .3s ease;z-index:99;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ===== 视图：封面 ===== -->
+  <section class="view active" id="intro">
+    <div class="topbar"><span class="logo"><i></i>遗憾选择器</span><span>NO.001</span></div>
+    <div class="cover-tag">人生互动小游戏</div>
+    <h1 class="cover-title">如果人生<br>可以<em>重来一次</em><br>你会怎么选？</h1>
+    <p class="cover-sub">10 个瞬间，10 次选择。<br>从 18 岁到 40 岁，<span>每一步都算数。</span></p>
+    <div class="cover-meta">
+      <span>10 道题</span><span>约 1 分钟</span><span>没有标准答案</span>
+    </div>
+    <button class="btn btn-gold" id="startBtn">开始选择 →</button>
+    <p class="cover-foot">灵感来自《人生十大遗憾》<br>选完看看，你会带着多少遗憾走到最后</p>
+  </section>
+
+  <!-- ===== 视图：答题 ===== -->
+  <section class="view" id="quiz">
+    <div class="topbar"><span class="logo"><i></i>遗憾选择器</span><span id="topPct">0%</span></div>
+    <div class="progress"><b id="progressBar"></b></div>
+    <div class="q-head">
+      <span class="q-chapter" id="qChapter">CHAPTER 01</span>
+      <span class="q-count"><b id="qIndex">01</b> / 10</span>
+    </div>
+    <h2 class="q-title" id="qTitle"></h2>
+    <p class="q-prompt" id="qPrompt">如果重来一次，你会——</p>
+    <div class="options" id="options"></div>
+    <div class="reveal" id="reveal">
+      <div class="reveal-card">
+        <div class="reveal-label">后来的你</div>
+        <div class="reveal-top">
+          <span class="reveal-tag" id="rTag"></span>
+          <span class="reveal-cost">遗憾值<b id="rCost">+10</b></span>
+        </div>
+        <p class="reveal-story" id="rStory"></p>
+      </div>
+      <button class="btn btn-gold" id="nextBtn">继续往前走 →</button>
+    </div>
+  </section>
+
+  <!-- ===== 视图：结果 ===== -->
+  <section class="view" id="result">
+    <div class="topbar"><span class="logo"><i></i>遗憾选择器</span><span>RESULT</span></div>
+    <div class="result-hero">
+      <div class="result-eyebrow">你的人生遗憾指数</div>
+      <div class="score-wrap">
+        <svg viewBox="0 0 206 206">
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f6d49b"/><stop offset="100%" stop-color="#c98d3e"/>
+            </linearGradient>
+          </defs>
+          <circle class="track" cx="103" cy="103" r="90"/>
+          <circle class="bar" id="scoreBar" cx="103" cy="103" r="90" stroke-dasharray="565.5" stroke-dashoffset="565.5"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-num"><span id="scoreNum">0</span><sup>%</sup></div>
+          <div class="score-cap">REGRET INDEX</div>
+        </div>
+      </div>
+      <div class="tier" id="tierName"></div>
+      <div class="tier-key" id="tierKey"></div>
+      <p class="tier-desc" id="tierDesc"></p>
+    </div>
+
+    <div class="section-label">你的十次选择</div>
+    <div class="recap" id="recap"></div>
+
+    <div class="finale">
+      <div class="finale-head">第 11 条 · 最后的选项</div>
+      <div class="finale-title">接纳遗憾</div>
+      <p class="finale-text">每个人的人生选择都不同，遗憾没有统一的标准答案。<br>它也是人生的一种完整。</p>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-gold" id="copyBtn">复制我的结果文案</button>
+      <button class="btn btn-ghost" id="againBtn">重新选择一次</button>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast">已复制，去分享吧</div>
+
+<script>
+/* ===== 题库：10 个瞬间 ===== */
+const QUESTIONS = [
+  {
+    stage: "18岁 · 高三",
+    title: "离高考还有一百天，你坐在教室最后一排，窗外的蝉叫得人心烦。",
+    options: [
+      { k:"A", text:"咬咬牙，把三年欠下的账一笔一笔补回来", cost:8, tag:"台灯与卷子", story:"你考上了更好的学校。只是多年以后回忆起来，那年夏天只剩下卷子、台灯，和没来得及告别的同学。" },
+      { k:"B", text:"听天由命吧，反正也就这样了", cost:22, tag:"如果当初", story:"成绩出来那天，你第一次明白「如果当初」这四个字有多重。它不响，但会跟着你很多年。" },
+      { k:"C", text:"翻墙出去，和朋友去看一次海", cost:14, tag:"那天的海", story:"那天的海很蓝。后来你记不清分数，却还记得浪声——也记得回家时父母失望的眼神。" }
+    ]
+  },
+  {
+    stage: "19岁 · 填志愿",
+    title: "志愿表摊在桌上，父母的意见和你的喜欢，分在左右两栏。",
+    options: [
+      { k:"A", text:"选自己喜欢的专业，哪怕冷门", cost:6, tag:"热爱与现实", story:"你读得很开心。毕业那年才发现，喜欢和能养活自己，原来是两回事——但你说，至少没白欢喜。" },
+      { k:"B", text:"听家里的，选「稳定好就业」的那个", cost:18, tag:"安稳的四年", story:"你安稳地读完了四年。只是每次刷到那个领域的消息，你都会多停留两秒。" },
+      { k:"C", text:"随便填，哪个分够去哪个", cost:24, tag:"借来的四年", story:"那四年像借来的。你花了很久才承认：那不是你的选择，是分数的选择。" }
+    ]
+  },
+  {
+    stage: "22岁 · 毕业",
+    title: "校招、考研、回家考编，三条路同时摆在面前。",
+    options: [
+      { k:"A", text:"去大城市闯一闯", cost:8, tag:"开往南方的车", story:"你拖着行李箱下了火车。城市很大，大到没有人问你累不累，也大到你第一次觉得自己活着。" },
+      { k:"B", text:"留在老家，安稳一点", cost:16, tag:"朋友圈里的世界", story:"同学的朋友圈里是你没见过的世界。你划过去，转身给妈妈端了碗汤。" },
+      { k:"C", text:"再拼一年，冲更好的学校", cost:12, tag:"第二个高三", story:"你在自习室又过了一个高三。有人上岸，有人散场，你学会了在结果出来之前不抱太大希望。" }
+    ]
+  },
+  {
+    stage: "24岁 · 第一份工作",
+    title: "工作第三年，每天做的事闭着眼都能做完，你开始怀疑这是不是就是以后。",
+    options: [
+      { k:"A", text:"咬牙转行，从零开始", cost:6, tag:"从新人做起", story:"你降了薪水，从头学起，带你的同事比你小五岁。累，但每天早上醒来不再叹气。" },
+      { k:"B", text:"忍一忍，先攒钱再说", cost:18, tag:"还行", story:"工资涨了，热情没涨。你学会了用「还行」回答所有关于工作的问题。" },
+      { k:"C", text:"裸辞，先歇半年", cost:14, tag:"余额变少的心慌", story:"你睡了很久很好的觉，也第一次体会到余额变少的心慌。半年后重新出发，脚步轻了点。" }
+    ]
+  },
+  {
+    stage: "25岁 · 感情",
+    title: "那个陪你吃过很多顿路边摊的人问你：以后呢？",
+    options: [
+      { k:"A", text:"认真规划一次未来", cost:5, tag:"一起算过的未来", story:"你们一起算房价、算存款，算着算着就笑了——原来未来是可以算出来的，只要两个人都愿意算。" },
+      { k:"B", text:"还年轻，再等等吧", cost:22, tag:"后来", story:"后来你们都长大了，只是身边不是彼此。你偶尔会想，如果那天认真回答，会怎样。" },
+      { k:"C", text:"家里不太同意，你犹豫了", cost:20, tag:"听话的人", story:"你选了听话。很多年以后才明白，有些人一旦错过，就真的不在了。" }
+    ]
+  },
+  {
+    stage: "28岁 · 职场机会",
+    title: "部门空出一个位子，领导看着你问：这个担子，你敢不敢接？",
+    options: [
+      { k:"A", text:"敢，硬着头皮也上", cost:7, tag:"年终名单", story:"你熬了很多夜，挨了很多骂。年底评优名单上，终于出现了你的名字。" },
+      { k:"B", text:"算了，稳一点好", cost:20, tag:"不是我不要", story:"位子给了别人。后来你发现，你不是不行，只是没敢试。" },
+      { k:"C", text:"推荐那个更合适的同事", cost:12, tag:"举杯的时候", story:"他做得很好，请你吃了顿饭。你举杯笑的时候，心里有一点说不清的东西。" }
+    ]
+  },
+  {
+    stage: "30岁 · 体检",
+    title: "连续第三个月凌晨一点还在回消息，体检报告上多了几个箭头。",
+    options: [
+      { k:"A", text:"停下来，去复查，把觉补回来", cost:5, tag:"早睡的人", story:"你开始早睡，开始走路。身体慢慢把一些东西还给了你，你也第一次觉得明天是有盼头的。" },
+      { k:"B", text:"年轻没事，扛一扛就过去了", cost:24, tag:"不肯等的人", story:"你以为身体会一直等你。直到它第一次，不肯等了。" },
+      { k:"C", text:"辞了工作，彻底休息一年", cost:10, tag:"慢下来的一年", story:"你歇过来了，也落下了同届的人一截。但有人问值不值，你说：起码现在我还想上班。" }
+    ]
+  },
+  {
+    stage: "32岁 · 家里",
+    title: "妈妈的电话越来越短：「没事，就是问问你吃饭了没。」",
+    options: [
+      { k:"A", text:"请假回家，住上一阵", cost:3, tag:"菜市场", story:"你陪她去逛了菜市场，她逢人就说：这是我孩子。回来给我做的饭，比外面的都好吃。" },
+      { k:"B", text:"打点钱回去，说忙完这阵就回", cost:25, tag:"忙完这阵", story:"你总觉得时间还多，忙完这阵还有下阵。可有些饭是一起吃一次少一次的。" },
+      { k:"C", text:"把爸妈接到身边", cost:8, tag:"热闹点的饭桌", story:"房子挤了点，话多了点，但饭桌热闹了。你开始明白「家」不是一栋房子。" }
+    ]
+  },
+  {
+    stage: "35岁 · 房子",
+    title: "房价又涨了一截，中介在电话里说：再不上车，真的就来不及了。",
+    options: [
+      { k:"A", text:"咬牙上车，背三十年贷", cost:10, tag:"还款日", story:"你有了自己的家，也学会了在每个还款日前失眠。签完字那天，你在空房子里坐了很久。" },
+      { k:"B", text:"再等等，说不定会降", cost:22, tag:"降不回去的年纪", story:"后来价格没降，你的年纪降不回去了。你不再提买房，也不再提当年的预算。" },
+      { k:"C", text:"不买了，把钱拿去投资自己", cost:9, tag:"选择权", story:"你没给自己留一套房，却给人生留了选择权。有人说你清醒，有人说你飘，只有你知道你在赌什么。" }
+    ]
+  },
+  {
+    stage: "40岁 · 深夜",
+    title: "你把车停进车位，钥匙还没拔。楼上灯亮着，孩子在等你讲睡前故事。",
+    options: [
+      { k:"A", text:"上楼，把故事讲完", cost:4, tag:"故事讲完了", story:"故事讲完，孩子睡着了。你站在门口想，日子好像也没那么难。" },
+      { k:"B", text:"在车里再坐十分钟，发会儿呆", cost:12, tag:"属于你的十分钟", story:"这十分钟只属于你自己。成年人的自由，是按分钟计算的。" },
+      { k:"C", text:"想起很多年前，那个说要看世界的自己", cost:16, tag:"另一个自己", story:"你没去看世界，但你把一家人照顾得很好。只是偶尔会想起他——那个眼睛发亮、还没学会说「算了」的自己。" }
+    ]
+  }
+];
+
+const TOTAL_MAX = 209;
+const LETTERS = ["A","B","C"];
+
+/* ===== 状态 ===== */
+let idx = 0;
+let totalCost = 0;
+let answers = [];
+
+/* ===== 元素 ===== */
+const $ = id => document.getElementById(id);
+const introEl = $("intro"), quizEl = $("quiz"), resultEl = $("result");
+
+function show(view){
+  [introEl, quizEl, resultEl].forEach(v => v.classList.remove("active"));
+  view.classList.add("active");
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+/* ===== 开始 ===== */
+$("startBtn").addEventListener("click", () => {
+  idx = 0; totalCost = 0; answers = [];
+  show(quizEl);
+  renderQuestion();
+});
+
+/* ===== 渲染题目 ===== */
+function renderQuestion(){
+  const q = QUESTIONS[idx];
+  $("qChapter").textContent = "CHAPTER " + String(idx + 1).padStart(2, "0") + " · " + q.stage;
+  $("qIndex").textContent = String(idx + 1).padStart(2, "0");
+  $("qTitle").textContent = q.title;
+  $("qPrompt").textContent = "如果重来一次，你会——";
+  $("progressBar").style.width = ((idx) / QUESTIONS.length * 100) + "%";
+  $("topPct").textContent = "第 " + (idx + 1) + " / " + QUESTIONS.length + " 题";
+  $("reveal").classList.remove("show");
+
+  const box = $("options");
+  box.innerHTML = "";
+  q.options.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.type = "button";
+    b.innerHTML = '<span class="k">' + LETTERS[i] + '</span><span class="t">' + o.text + '</span>';
+    b.addEventListener("click", () => pick(i));
+    box.appendChild(b);
+  });
+}
+
+/* ===== 选择 ===== */
+function pick(i){
+  const q = QUESTIONS[idx];
+  const o = q.options[i];
+  const btns = $("options").querySelectorAll(".opt");
+  if (btns[0].classList.contains("locked")) return;
+  btns.forEach((b, j) => {
+    b.classList.add("locked");
+    if (j === i) b.classList.add("picked");
+    else b.classList.add("dim");
+  });
+
+  totalCost += o.cost;
+  answers.push({ stage: q.stage, tag: o.tag, cost: o.cost, text: o.text });
+
+  $("rTag").textContent = "遗憾 · " + o.tag;
+  $("rCost").textContent = "+" + o.cost;
+  $("rStory").textContent = o.story;
+  $("reveal").classList.add("show");
+  $("progressBar").style.width = ((idx + 1) / QUESTIONS.length * 100) + "%";
+  setTimeout(() => {
+    $("reveal").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }, 120);
+}
+
+/* ===== 下一题 / 出结果 ===== */
+$("nextBtn").addEventListener("click", () => {
+  idx++;
+  if (idx >= QUESTIONS.length){
+    renderResult();
+    show(resultEl);
+  } else {
+    renderQuestion();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+});
+
+/* ===== 结果 ===== */
+function tierOf(pct){
+  if (pct <= 40) return {
+    name: "轻舟已过",
+    key: "关键词：清醒 · 松弛 · 向前看",
+    desc: "你把人生这盘棋下得很稳，遗憾很少落在你身上。不是你没失去过，而是你失去之后，懂得松手。"
+  };
+  if (pct <= 60) return {
+    name: "温柔意难平",
+    key: "关键词：认真 · 心软 · 偶尔回头",
+    desc: "你认真选过，也被选择推着走过。遗憾不算多，但每一个都长在心里，偶尔想起，还是会停一下。"
+  };
+  if (pct <= 78) return {
+    name: "遗憾收藏家",
+    key: "关键词：故事很多 · 夜里很长",
+    desc: "你有不少「如果当初」。它们没有毁掉你，只是在你以为已经忘记的时候，突然回来，轻轻碰你一下。"
+  };
+  return {
+    name: "满身故事的人",
+    key: "关键词：意难平 · 沉默 · 还想再来一次",
+    desc: "你的遗憾多到可以写成一本书。可你还在往前走——说明你比你以为的，更扛得住。"
+  };
+}
+
+function renderResult(){
+  const pct = Math.round(totalCost / TOTAL_MAX * 100);
+  const pctClamped = Math.min(100, Math.max(0, pct));
+  const tier = tierOf(pctClamped);
+  const C = 2 * Math.PI * 90;
+
+  $("tierName").textContent = "「" + tier.name + "」";
+  $("tierKey").textContent = tier.key;
+  $("tierDesc").textContent = tier.desc;
+
+  // 动画数字 + 圆环
+  const bar = $("scoreBar");
+  bar.style.strokeDasharray = C;
+  bar.style.strokeDashoffset = C;
+  let cur = 0;
+  const step = Math.max(1, Math.round(pctClamped / 28));
+  const timer = setInterval(() => {
+    cur = Math.min(pctClamped, cur + step);
+    $("scoreNum").textContent = cur;
+    if (cur >= pctClamped) clearInterval(timer);
+  }, 34);
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      bar.style.strokeDashoffset = C * (1 - pctClamped / 100);
+    });
+  });
+
+  // 回顾列表
+  const recap = $("recap");
+  recap.innerHTML = "";
+  answers.forEach(a => {
+    const row = document.createElement("div");
+    row.className = "recap-row";
+    const cls = a.cost >= 18 ? "hi" : (a.cost <= 7 ? "lo" : "");
+    row.innerHTML =
+      '<span class="recap-stage">' + a.stage + '</span>' +
+      '<span class="recap-tag">' + a.tag + '</span>' +
+      '<span class="recap-cost ' + cls + '">遗憾 +' + a.cost + '</span>';
+    recap.appendChild(row);
+  });
+
+  // 供复制使用
+  window.__resultText =
+    "我在《人生遗憾选择器》里测出的遗憾指数是 " + pctClamped + "%，称号「" + tier.name + "」。\n" +
+    "10 个瞬间，从 18 岁到 40 岁——如果重来一次，你会怎么选？\n" +
+    "第 11 条：接纳遗憾。遗憾没有统一的标准答案，它也是人生的一种完整。";
+}
+
+/* ===== 复制 & 重来 ===== */
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t.__tm);
+  t.__tm = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+$("copyBtn").addEventListener("click", async () => {
+  const text = window.__resultText || "";
+  let ok = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch(e){}
+  if (!ok){
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+  }
+  toast(ok ? "已复制，去分享吧" : "复制失败，请长按页面手动复制");
+});
+
+$("againBtn").addEventListener("click", () => {
+  idx = 0; totalCost = 0; answers = [];
+  show(introEl);
+});
+</script>
+</body>
+</html>
